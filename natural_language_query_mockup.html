@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natural Language Query Intelligence - Amazon Connect C2E</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-size: 16px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .query-interface {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .query-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .query-input {
+            width: 100%;
+            padding: 20px 60px 20px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 16px;
+            background: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .query-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .query-button {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .query-button:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        
+        .suggested-queries {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .suggested-query {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border: 1px solid #cbd5e0;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .suggested-query:hover {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .results-container {
+            display: grid;
+            gap: 30px;
+        }
+        
+        .query-result {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 4px solid #4f46e5;
+        }
+        
+        .query-text {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .query-icon {
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .result-summary {
+            background: linear-gradient(90deg, #f0f9ff, #e0f2fe);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #0ea5e9;
+        }
+        
+        .result-summary h3 {
+            color: #0c4a6e;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .result-summary p {
+            color: #0369a1;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .data-visualization {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .data-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+        
+        .data-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .data-table tr:hover {
+            background: #f8fafc;
+        }
+        
+        .insight-box {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 1px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .insight-box h4 {
+            color: #92400e;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .insight-box p {
+            color: #a16207;
+            line-height: 1.5;
+        }
+        
+        .chart-placeholder {
+            background: linear-gradient(45deg, #f8fafc, #e2e8f0);
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-weight: 500;
+            margin-top: 20px;
+        }
+        
+        .applications-involved {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .app-tag {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .processing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #6b7280;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e5e7eb;
+            border-top: 2px solid #4f46e5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 Natural Language Query Intelligence</h1>
+        <p>Amazon Connect C2E - Data Insights Team | Ask questions in plain English across all applications</p>
+    </div>
+    
+    <div class="container">
+        <!-- Query Interface -->
+        <div class="query-interface">
+            <h2 style="margin-bottom: 20px; color: #2c3e50;">Ask anything about your contact center data</h2>
+            
+            <div class="query-input-container">
+                <input type="text" class="query-input" placeholder="e.g., Show me contacts where chat duration was over 10 minutes and a case was created..." value="Show me contacts where chat duration was over 10 minutes and a case was created">
+                <button class="query-button">🔍 Query</button>
+            </div>
+            
+            <div class="suggested-queries">
+                <div class="suggested-query">What's the average time from contact initiation to first response?</div>
+                <div class="suggested-query">Show me guides that failed and led to supervisor transfers</div>
+                <div class="suggested-query">Which queues have the highest case creation rates?</div>
+                <div class="suggested-query">Find contacts with multiple queue transfers in the last week</div>
+                <div class="suggested-query">What's the correlation between chat duration and customer satisfaction?</div>
+            </div>
+        </div>
+        
+        <!-- Query Results -->
+        <div class="results-container">
+            <!-- Result 1 -->
+            <div class="query-result">
+                <div class="query-text">
+                    <div class="query-icon">💬</div>
+                    "Show me contacts where chat duration was over 10 minutes and a case was created"
+                </div>
+                
+                <div class="processing-indicator">
+                    <div class="spinner"></div>
+                    Querying across Contact Management, Chat Application, Cases, and Guides...
+                </div>
+                
+                <div class="applications-involved">
+                    <div class="app-tag">Contact Management API</div>
+                    <div class="app-tag">Chat Application</div>
+                    <div class="app-tag">Cases</div>
+                    <div class="app-tag">Guides</div>
+                </div>
+                
+                <div class="result-summary">
+                    <h3>📊 Query Results Summary</h3>
+                    <p>Found 23,847 contacts in the last 30 days where chat duration exceeded 10 minutes and resulted in case creation. These represent 34% of all long-duration chats, indicating potential guide effectiveness issues.</p>
+                </div>
+                
+                <div class="data-visualization">
+                    <div class="metric-card">
+                        <div class="metric-value">23,847</div>
+                        <div class="metric-label">Matching Contacts</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">14.2 min</div>
+                        <div class="metric-label">Avg Chat Duration</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">78%</div>
+                        <div class="metric-label">Used Custom Guides</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">$1.2M</div>
+                        <div class="metric-label">Monthly Cost Impact</div>
+                    </div>
+                </div>
+                
+                <div class="insight-box">
+                    <h4>💡 AI-Generated Insights</h4>
+                    <p>Contacts with chat durations over 10 minutes that result in case creation are 3.2x more likely to have used Custom Guides rather than AWS Managed Guides. The Technical Support queue accounts for 67% of these cases, suggesting specific guide optimization opportunities.</p>
+                </div>
+                
+                <div class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Contact ID</th>
+                                <th>Queue</th>
+                                <th>Chat Duration</th>
+                                <th>Guide Type</th>
+                                <th>Case Created</th>
+                                <th>Resolution Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>CNT-789123</td>
+                                <td>Technical Support</td>
+                                <td>12.3 min</td>
+                                <td>Custom Guide #47</td>
+                                <td>Yes</td>
+                                <td>18.7 min</td>
+                            </tr>
+                            <tr>
+                                <td>CNT-789124</td>
+                                <td>Billing</td>
+                                <td>15.1 min</td>
+                                <td>Custom Guide #23</td>
+                                <td>Yes</td>
+                                <td>22.4 min</td>
+                            </tr>
+                            <tr>
+                                <td>CNT-789125</td>
+                                <td>Technical Support</td>
+                                <td>11.8 min</td>
+                                <td>AWS Managed #12</td>
+                                <td>Yes</td>
+                                <td>13.2 min</td>
+                            </tr>
+                            <tr>
+                                <td>CNT-789126</td>
+                                <td>Account Mgmt</td>
+                                <td>13.6 min</td>
+                                <td>Custom Guide #31</td>
+                                <td>Yes</td>
+                                <td>19.9 min</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Result 2 -->
+            <div class="query-result">
+                <div class="query-text">
+                    <div class="query-icon">⏱️</div>
+                    "What's the average time from contact initiation to first response?"
+                </div>
+                
+                <div class="applications-involved">
+                    <div class="app-tag">Contact Management API</div>
+                    <div class="app-tag">Agent Workspace</div>
+                    <div class="app-tag">Queue Management</div>
+                </div>
+                
+                <div class="result-summary">
+                    <h3>📊 Response Time Analysis</h3>
+                    <p>Average time from contact initiation to first agent response is 2.4 minutes across all channels, with significant variation by queue type and time of day.</p>
+                </div>
+                
+                <div class="data-visualization">
+                    <div class="metric-card">
+                        <div class="metric-value">2.4 min</div>
+                        <div class="metric-label">Overall Average</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">1.8 min</div>
+                        <div class="metric-label">Voice Contacts</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">3.1 min</div>
+                        <div class="metric-label">Chat Contacts</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">4.7 min</div>
+                        <div class="metric-label">Email Contacts</div>
+                    </div>
+                </div>
+                
+                <div class="chart-placeholder">
+                    📈 Response Time Trends by Hour of Day (Chart Visualization)
+                </div>
+                
+                <div class="insight-box">
+                    <h4>💡 AI-Generated Insights</h4>
+                    <p>Peak response times occur between 2-4 PM (3.8 min average), suggesting staffing optimization opportunities. Technical Support queue has 40% longer response times than other queues, indicating potential resource allocation issues.</p>
+                </div>
+            </div>
+            
+            <!-- Result 3 -->
+            <div class="query-result">
+                <div class="query-text">
+                    <div class="query-icon">🔄</div>
+                    "Find contacts with multiple queue transfers in the last week"
+                </div>
+                
+                <div class="applications-involved">
+                    <div class="app-tag">Contact Management API</div>
+                    <div class="app-tag">Queue Management</div>
+                    <div class="app-tag">Agent Workspace</div>
+                    <div class="app-tag">Guides</div>
+                </div>
+                
+                <div class="result-summary">
+                    <h3>📊 Queue Transfer Analysis</h3>
+                    <p>Identified 8,234 contacts with 2+ queue transfers in the past week. These contacts have 67% longer resolution times and 89% higher case creation rates.</p>
+                </div>
+                
+                <div class="data-visualization">
+                    <div class="metric-card">
+                        <div class="metric-value">8,234</div>
+                        <div class="metric-label">Multi-Transfer Contacts</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">2.7</div>
+                        <div class="metric-label">Avg Transfers</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">23.4 min</div>
+                        <div class="metric-label">Avg Resolution Time</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">73%</div>
+                        <div class="metric-label">Case Creation Rate</div>
+                    </div>
+                </div>
+                
+                <div class="insight-box">
+                    <h4>💡 AI-Generated Insights</h4>
+                    <p>Most common transfer pattern: Technical Support → Billing → Technical Support (34% of multi-transfers). This suggests knowledge gaps in cross-functional issue resolution and potential guide improvements needed.</p>
+                </div>
+                
+                <div class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Transfer Pattern</th>
+                                <th>Frequency</th>
+                                <th>Avg Resolution Time</th>
+                                <th>Case Creation Rate</th>
+                                <th>Primary Cause</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Tech Support → Billing → Tech Support</td>
+                                <td>2,801</td>
+                                <td>26.3 min</td>
+                                <td>78%</td>
+                                <td>Billing-related technical issues</td>
+                            </tr>
+                            <tr>
+                                <td>Billing → Account Mgmt → Billing</td>
+                                <td>1,923</td>
+                                <td>21.7 min</td>
+                                <td>71%</td>
+                                <td>Account permission issues</td>
+                            </tr>
+                            <tr>
+                                <td>General → Tech Support → Specialist</td>
+                                <td>1,456</td>
+                                <td>28.9 min</td>
+                                <td>82%</td>
+                                <td>Complex technical escalations</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

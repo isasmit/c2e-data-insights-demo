@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Journey Intelligence Platform - Amazon Connect C2E</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-size: 16px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card h2 {
+            color: #2c3e50;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+        
+        .journey-flow {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+            padding: 15px;
+            background: linear-gradient(90deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .journey-step {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-size: 14px;
+            font-weight: 500;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .journey-step.bottleneck {
+            background: #fff5f5;
+            border: 2px solid #e53e3e;
+            color: #c53030;
+        }
+        
+        .journey-step.success {
+            background: #f0fff4;
+            border: 2px solid #38a169;
+            color: #2f855a;
+        }
+        
+        .arrow {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .metric {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .insights-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .insights-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .insight-icon {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+        
+        .filters {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .filter-group label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+        }
+        
+        .heatmap {
+            background: linear-gradient(45deg, #f7fafc, #edf2f7);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 500;
+            color: white;
+        }
+        
+        .heat-low { background: #68d391; }
+        .heat-medium { background: #f6ad55; }
+        .heat-high { background: #fc8181; }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .prediction-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .prediction-card h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .prediction-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .confidence-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            background: #68d391;
+            height: 100%;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Customer Journey Intelligence Platform</h1>
+        <p>Amazon Connect C2E - Data Insights Team | Real-time Journey Analytics & Predictive Intelligence</p>
+    </div>
+    
+    <div class="container">
+        <!-- Filters Section -->
+        <div class="filters">
+            <div class="filter-group">
+                <label>Contact Type</label>
+                <select>
+                    <option>All Types</option>
+                    <option>Voice</option>
+                    <option>Chat</option>
+                    <option>Email</option>
+                    <option>Task</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Queue/Issue Type</label>
+                <select>
+                    <option>All Queues</option>
+                    <option>Technical Support</option>
+                    <option>Billing</option>
+                    <option>Account Management</option>
+                    <option>General Inquiry</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Time Range</label>
+                <select>
+                    <option>Last 24 Hours</option>
+                    <option>Last 7 Days</option>
+                    <option>Last 30 Days</option>
+                    <option>Custom Range</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Guide Type</label>
+                <select>
+                    <option>All Guides</option>
+                    <option>AWS Managed</option>
+                    <option>Custom Guides</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Journey Flow Visualization -->
+            <div class="card">
+                <h2><span class="icon">📊</span>Historical Journey Analysis - Technical Support Queue</h2>
+                <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Based on selected filters: Last 7 Days | Voice Contacts | Technical Support Queue</p>
+                
+                <div class="journey-flow">
+                    <div class="journey-step success">Contact Start</div>
+                    <div class="arrow">→</div>
+                    <div class="journey-step bottleneck">Guide Usage</div>
+                    <div class="arrow">→</div>
+                    <div class="journey-step bottleneck">Case Created</div>
+                    <div class="arrow">→</div>
+                    <div class="journey-step">Resolution</div>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-top: 20px;">
+                    <h4 style="color: #2d3748; margin-bottom: 15px;">Journey Breakdown (Last 7 Days)</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>AWS Managed Guide Path:</span>
+                                <strong style="color: #38a169;">68% (1.6M contacts)</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Custom Guide Path:</span>
+                                <strong style="color: #e53e3e;">32% (768K contacts)</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Cases Created Post-Guide:</span>
+                                <strong style="color: #e53e3e;">41% (982K cases)</strong>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Avg Resolution Time:</span>
+                                <strong>6.7 minutes</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Supervisor Transfers:</span>
+                                <strong>23% of all contacts</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Guide Success Rate:</span>
+                                <strong style="color: #38a169;">59% (no case created)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Key Insights & Bottlenecks -->
+            <div class="card">
+                <h2><span class="icon">⚡</span>AI-Powered Insights & Bottlenecks</h2>
+                
+                <ul class="insights-list">
+                    <li>
+                        <div class="insight-icon"></div>
+                        <strong>85% of Custom Guide users create Cases</strong> vs 18% for AWS Managed Guides
+                    </li>
+                    <li>
+                        <div class="insight-icon"></div>
+                        <strong>Case creation indicates Guide failure:</strong> 982K cases created in 7 days
+                    </li>
+                    <li>
+                        <div class="insight-icon"></div>
+                        <strong>AWS Managed Guides prevent 67% more Cases</strong> than Custom Guides
+                    </li>
+                    <li>
+                        <div class="insight-icon"></div>
+                        <strong>Cost impact: $2.3M/month</strong> in additional agent time + case handling overhead
+                    </li>
+                    <li>
+                        <div class="insight-icon"></div>
+                        <strong>Recommendation: Migrate high-case-volume Custom Guides</strong> to reduce case creation by 67%
+                    </li>
+                </ul>
+                
+                <div class="prediction-card">
+                    <h3>🔮 Predictive Intelligence</h3>
+                    <div class="prediction-item">
+                        <strong>Journey Outcome Prediction</strong>
+                        <p>Current contact likely to require supervisor transfer</p>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: 87%"></div>
+                        </div>
+                        <small>87% confidence</small>
+                    </div>
+                    <div class="prediction-item">
+                        <strong>Optimal Guide Recommendation</strong>
+                        <p>AWS Managed Guide #247 recommended for this issue type</p>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: 94%"></div>
+                        </div>
+                        <small>94% confidence</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Metrics Overview -->
+        <div class="card full-width">
+            <h2><span class="icon">📊</span>Real-Time Journey Metrics - Last 24 Hours</h2>
+            
+                <div class="metrics-grid">
+                <div class="metric">
+                    <div class="metric-value">2.4M</div>
+                    <div class="metric-label">Total Journeys</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">982K</div>
+                    <div class="metric-label">Cases Created</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">41%</div>
+                    <div class="metric-label">Case Creation Rate</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">59%</div>
+                    <div class="metric-label">Guide Success Rate</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">85%</div>
+                    <div class="metric-label">Custom Guide Case Rate</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">18%</div>
+                    <div class="metric-label">AWS Guide Case Rate</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Journey Comparison Analysis -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <h2><span class="icon">📈</span>Guide Performance Comparison</h2>
+                
+                <div style="background: linear-gradient(90deg, #e8f5e8, #f0f8f0); padding: 20px; border-radius: 12px; margin: 15px 0;">
+                    <h4 style="color: #2f855a; margin-bottom: 10px;">🏆 AWS Managed Guides</h4>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Completion Rate:</span>
+                        <strong style="color: #2f855a;">94%</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Avg Duration:</span>
+                        <strong style="color: #2f855a;">4.2 min</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Transfer Rate:</span>
+                        <strong style="color: #2f855a;">12%</strong>
+                    </div>
+                </div>
+                
+                <div style="background: linear-gradient(90deg, #fef5e7, #fef7ed); padding: 20px; border-radius: 12px;">
+                    <h4 style="color: #c05621; margin-bottom: 10px;">⚠️ Custom Guides</h4>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Completion Rate:</span>
+                        <strong style="color: #c05621;">67%</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Avg Duration:</span>
+                        <strong style="color: #c05621;">18.5 min</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Transfer Rate:</span>
+                        <strong style="color: #c05621;">73%</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><span class="icon">🎯</span>Optimization Opportunities</h2>
+                
+                <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+                    <h4>💡 Immediate Actions</h4>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Migrate "Account Setup" custom guide → 34% cost reduction</li>
+                        <li>Optimize "Billing Inquiry" workflow → 28% time savings</li>
+                        <li>Auto-route complex issues → 45% transfer reduction</li>
+                    </ul>
+                </div>
+                
+                <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                    <h4 style="color: #2d3748;">📈 Projected Impact</h4>
+                    <div style="margin-top: 10px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Monthly Savings:</span>
+                            <strong style="color: #38a169;">$1.8M</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>CSAT Improvement:</span>
+                            <strong style="color: #38a169;">+23%</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Resolution Time:</span>
+                            <strong style="color: #38a169;">-41%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
