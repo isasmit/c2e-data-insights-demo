@@ -269,7 +269,7 @@
 <body>
     <div class="header">
         <h1>🚀 Customer Journey Intelligence Platform</h1>
-        <p>Amazon Connect C2E - Data Insights Team | Real-time Journey Analytics & Predictive Intelligence</p>
+        <p>Amazon Connect C2E - Data Insights Team | Historical Journey Analytics & Predictive Intelligence</p>
     </div>
     
     <div class="container">
@@ -304,14 +304,7 @@
                     <option>Custom Range</option>
                 </select>
             </div>
-            <div class="filter-group">
-                <label>Guide Type</label>
-                <select>
-                    <option>All Guides</option>
-                    <option>AWS Managed</option>
-                    <option>Custom Guides</option>
-                </select>
-            </div>
+
         </div>
         
         <!-- Main Dashboard Grid -->
@@ -319,16 +312,16 @@
             <!-- Journey Flow Visualization -->
             <div class="card">
                 <h2><span class="icon">📊</span>Historical Journey Analysis - Technical Support Queue</h2>
-                <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Based on selected filters: Last 7 Days | Voice Contacts | Technical Support Queue</p>
+                <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Aggregated data from 2.4M contacts | Last 7 Days | Voice Contacts | Technical Support Queue</p>
                 
                 <div class="journey-flow">
-                    <div class="journey-step success">Contact Start</div>
+                    <div class="journey-step success">Contact Start<br><small>2.4M contacts</small></div>
                     <div class="arrow">→</div>
-                    <div class="journey-step bottleneck">Guide Usage</div>
+                    <div class="journey-step bottleneck">Guide Usage<br><small>1.6M used guides</small></div>
                     <div class="arrow">→</div>
-                    <div class="journey-step bottleneck">Case Created</div>
+                    <div class="journey-step bottleneck">Case Created<br><small>982K cases</small></div>
                     <div class="arrow">→</div>
-                    <div class="journey-step">Resolution</div>
+                    <div class="journey-step">Resolution<br><small>1.4M resolved</small></div>
                 </div>
                 
                 <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-top: 20px;">
@@ -417,7 +410,7 @@
         
         <!-- Metrics Overview -->
         <div class="card full-width">
-            <h2><span class="icon">📊</span>Real-Time Journey Metrics - Last 24 Hours</h2>
+            <h2><span class="icon">📊</span>Historical Journey Metrics - Last 7 Days</h2>
             
                 <div class="metrics-grid">
                 <div class="metric">
